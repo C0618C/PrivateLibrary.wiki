@@ -1,3 +1,4 @@
+```javascript
 $(document).on('scroll', function() {
     let clientHeight  = document.documentElement.clientHeight; //浏览器高度
     let scrollHeight = document.body.scrollHeight;
@@ -5,3 +6,4 @@ $(document).on('scroll', function() {
 
 console.log( clientHeight,  scrollHeight,  scrollTop ,"\n", clientHeight+scrollTop )
 });
+```
