@@ -1,33 +1,57 @@
 ```js
-var fs = require('fs');
-var pdf = require("pdf").pdf;
+const PDFDocument = require('pdfkit');
+const fs = require('fs');
 
-/* create the PDF document */
+// Create a document
+const doc = new PDFDocument();
 
-var doc = new pdf();
-doc.text(20, 20, 'hello, I am PDF.');
-doc.text(20, 30, 'i was created using node.js version: ' + process.version);
-doc.text(20, 40, 'i can also be created from the browser');
+// Pipe its output somewhere, like to a file or HTTP response
+// See below for browser usage
+doc.pipe(fs.createWriteStream('output.pdf'));
 
-/* optional - set properties on the document */
-doc.setProperties({
-    title: 'A sample document created by pdf.js',
-    subject: 'PDFs are kinda cool, i guess',
-    author: 'Marak Squires',
-    keywords: 'pdf.js, javascript, Marak, Marak Squires',
-    creator: 'pdf.js'
-});
-doc.addPage();
+// Embed a font, set the font size, and render some text
+doc
+    .font('阿里巴巴普惠体.ttf')
+    .fontSize(25)
+    .text(`阿里巴巴普惠体`, 100, 100);
 
-doc.setFontSize(22);
-doc.text(20, 20, 'This is a title');
+// Add an image, constrain it to a given size, and center it vertically and horizontally
+// doc.image('path/to/image.png', {
+//     fit: [250, 300],
+//     align: 'center',
+//     valign: 'center'
+// });
 
-doc.setFontSize(16);
-doc.text(20, 30, 'This is some normal sized text underneath.');
+// Add another page
+doc
+    .addPage()
+    .fontSize(25)
+    .text('Here is some vector graphics...', 100, 100);
 
-var fileName = "testFile" + new Date().getSeconds() + ".pdf";
+// Draw a triangle
+doc
+    .save()
+    .moveTo(100, 150)
+    .lineTo(100, 250)
+    .lineTo(200, 250)
+    .fill('#FF3300');
 
-fs.writeFile(fileName, doc.output(), function (err, data) {
-    console.log(fileName + ' was created! great success!');
-});
+// Apply some transforms and render an SVG path with the 'even-odd' fill rule
+doc
+    .scale(0.6)
+    .translate(470, -380)
+    .path('M 250,75 L 323,301 131,161 369,161 177,301 z')
+    .fill('red', 'even-odd')
+    .restore();
+
+// Add some text with annotations
+doc
+    .addPage()
+    .fillColor('blue')
+    .text('Here is a link!', 100, 100)
+    .underline(100, 100, 160, 27, { color: '#0000FF' })
+    .link(100, 100, 160, 27, 'http://google.com/');
+
+// Finalize PDF file
+doc.end();
 ```
